@@ -12,7 +12,7 @@ at load; the package ships source and no build output.
 - `MyFSharpPlugin.conf` — package defaults.
 - `pack.ps1`, `pack.sh` — migrate a 1.x `manifest.json` if present, then invoke the core packer
   and write `dist/MyFSharpPlugin/`.
-- `.github/workflows/verify.yml` — manifest check, compilation check and pack check.
+- `.github/workflows/verify.yml` — manifest and compilation checks.
 
 ## Build and verify
 
@@ -36,7 +36,8 @@ approach when changing the entry or `#load` graph.
 - The manifest `name`, package directory name, and `.conf` name stay aligned.
 - Keep the `hosihikari-fsharp` dependency and `loader: fsharp`.
 - Do not commit a generated `manifest.json`; it is an output of the packer.
-- `#load` and local `#r` paths stay relative to the package and resolve inside the package.
+- `#load` and local `#r` paths resolve relative to the including script; paths outside the package
+  are allowed and participate in the cache key.
 - Do not commit build output or copied server packages.
 - Public default branches are protected. Work on a branch, open a pull request, and squash merge.
 
