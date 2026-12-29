@@ -12,7 +12,7 @@ at load; the package ships source and no build output.
 - `MyFSharpPlugin.conf` — package defaults.
 - `pack.ps1`, `pack.sh` — migrate a 1.x `manifest.json` if present, then invoke the core packer
   and write `dist/MyFSharpPlugin/`.
-- `.github/workflows/verify.yml` — manifest and compilation checks.
+- `.github/workflows/verify.yml` — manifest, compilation and pack checks.
 
 ## Build and verify
 
@@ -28,8 +28,8 @@ The packer needs a sibling `PluginManager` checkout, or `HOSIHIKARI_PLUGINMANAGE
 Copy `dist/MyFSharpPlugin/` to the server's `plugins/` after renaming the manifest, `.conf`, and
 entry type.
 
-CI copies `main.fsx` into a check project and builds it with `dotnet build -c Release`. Use the same
-approach when changing the entry or `#load` graph.
+CI copies `main.fsx` into a check project, builds it with `dotnet build -c Release`, and packs the
+template with sibling checkouts. Use the same approach when changing the entry or `#load` graph.
 
 ## Invariants
 

@@ -81,3 +81,50 @@ jobs:
           </Project>
           XML
           dotnet build "$check/Check.fsproj" -c Release --nologo
+
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 模板
+        uses: actions/checkout@v7
+        with:
+          path: template
+
+      - name: 核心
+        uses: actions/checkout@v7
+        with:
+          repository: HosihikariFramework/PluginManager
+          path: PluginManager
+          # 跨仓并列检出跟 PR 目标分支；合并顺序固定为契约 → 核心 → 加载器。
+          ref: ${{ github.base_ref || github.ref_name }}
+
+      - name: 契约
+        uses: actions/checkout@v7
+        with:
+          # 核心按 ../Plugin.Abstractions 找契约源码（FX-0059 的并列约定），目录名必须对上。
+          repository: HosihikariFramework/PluginAbstractions
+          path: Plugin.Abstractions
+          ref: ${{ github.base_ref || github.ref_name }}
+
+      - name: McMaster fork
+        uses: actions/checkout@v7
+        with:
+          repository: HosihikariFramework/DotNetCorePlugins
+          path: DotNetCorePlugins
+          ref: ${{ github.base_ref || github.ref_name }}
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: 打包
+        run: bash template/pack.sh
+
+      - name: 检查包
+        run: |
+          set -euo pipefail
+          test -f template/dist/MyFSharpPlugin/main.fsx
+          test -f template/dist/MyFSharpPlugin/helper.fsx
+          test -f template/dist/MyFSharpPlugin/hosihikari.json
+          test "$(node -p "require('./template/dist/MyFSharpPlugin/manifest.json').type")" = hosihikari
+          test "$(node -p "require('./template/dist/MyFSharpPlugin/hosihikari.json').apiVersion")" = 3
